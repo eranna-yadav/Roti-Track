@@ -33,4 +33,34 @@ object Sleep {
         val bedDate = if (bed >= wake) wakeDate.minusDays(1) else wakeDate
         return bedDate.atTime(bed).atZone(zone).toInstant().toEpochMilli() to wakeDate.atTime(wake).atZone(zone).toInstant().toEpochMilli()
     }
+
+    // ------------------------------------------------------------ calculator
+
+    /** Average time to fall asleep, and the length of one sleep cycle. */
+    const val FALL_ASLEEP_MIN = 15
+    const val CYCLE_MIN = 90
+
+    /** 6, 7½ and 9 hours: the useful choices. */
+    val CYCLES = listOf(4, 5, 6)
+
+    /** A time of day (minutes after midnight) and the full sleep cycles it gives. */
+    data class Option(val minuteOfDay: Int, val cycles: Int) {
+        val hour: Int get() = minuteOfDay / 60
+        val minute: Int get() = minuteOfDay % 60
+        val sleepMinutes: Int get() = cycles * CYCLE_MIN
+    }
+
+    private fun wrap(m: Int) = ((m % 1440) + 1440) % 1440
+
+    /** When to go to bed to wake up between cycles at [wakeMinuteOfDay], earliest first. */
+    fun bedtimes(wakeMinuteOfDay: Int): List<Option> =
+        CYCLES.sortedDescending().map { Option(wrap(wakeMinuteOfDay - FALL_ASLEEP_MIN - it * CYCLE_MIN), it) }
+
+    /** When to wake up when going to bed at [bedMinuteOfDay], earliest first. */
+    fun wakeTimes(bedMinuteOfDay: Int): List<Option> =
+        CYCLES.map { Option(wrap(bedMinuteOfDay + FALL_ASLEEP_MIN + it * CYCLE_MIN), it) }
+
+    /** The option closest to the sleep goal; on a tie, the longer sleep. */
+    fun best(options: List<Option>, goalMinutes: Int): Option? =
+        options.minWithOrNull(compareBy<Option> { kotlin.math.abs(it.sleepMinutes - goalMinutes) }.thenByDescending { it.cycles })
 }

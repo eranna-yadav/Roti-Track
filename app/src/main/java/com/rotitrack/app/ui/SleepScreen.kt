@@ -121,6 +121,9 @@ fun SleepScreen(store: AppStore, platform: Platform, onBack: () -> Unit) {
 
         if (manual) ManualSleep(store) { manual = false }
 
+        SectionLabel(t("Sleep calculator"))
+        SleepCalculator(store, goal) { r -> saveReminder(r) }
+
         val days = Days.lastDays(today, 7)
         val minutes = days.map { store.sleepMinutes(it) }
         val logged = minutes.filter { it > 0 }
@@ -252,6 +255,91 @@ private fun ManualSleep(store: AppStore, onDone: () -> Unit) {
     when (picking) {
         "bed" -> TimeDialog(bedH, bedM, onDismiss = { picking = null }) { h, m -> bedH = h; bedM = m; picking = null }
         "wake" -> TimeDialog(wakeH, wakeM, onDismiss = { picking = null }) { h, m -> wakeH = h; wakeM = m; picking = null }
+    }
+}
+
+/**
+ * Bedtimes that wake you between 90-minute sleep cycles, or wake-up times if you sleep now.
+ * Tapping a time sets the matching sleep reminder.
+ */
+@Composable
+private fun SleepCalculator(store: AppStore, goal: Int, onReminder: (MealReminder) -> Unit) {
+    val reminders = store.prefs.sleepReminders
+    val wakeReminder = reminders.firstOrNull { it.key == "wake" }
+    val bedReminder = reminders.firstOrNull { it.key == "bedtime" }
+    var sleepNow by remember { mutableStateOf(false) }
+    var wakeH by remember { mutableIntStateOf(wakeReminder?.hour ?: 6) }
+    var wakeM by remember { mutableIntStateOf(wakeReminder?.minute ?: 30) }
+    var picking by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf<String?>(null) }
+    val nowMinute = remember(sleepNow) { java.time.LocalTime.now().let { it.hour * 60 + it.minute } }
+    val white = androidx.compose.ui.graphics.Color.White
+
+    AppCard(color = Palette.night) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip(t("⏰ Wake up at"), !sleepNow, { sleepNow = false; done = null }, Modifier.weight(1f), hPadding = 4.dp)
+            Chip(t("🛏️ Sleep now"), sleepNow, { sleepNow = true; done = null }, Modifier.weight(1f), hPadding = 4.dp)
+        }
+        Spacer(Modifier.height(14.dp))
+        val options = if (sleepNow) {
+            Text(t("If you go to bed now, wake up at one of these times:"), style = Type.body.copy(color = white))
+            Sleep.wakeTimes(nowMinute)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(t("I want to wake up at"), style = Type.body.copy(color = white), modifier = Modifier.weight(1f))
+                Box(
+                    Modifier.clip(RoundedCornerShape(50)).background(Palette.saffron).clickable { picking = true }
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) { Text(clockTime(wakeH, wakeM), style = Type.title.copy(color = white)) }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(t("Go to sleep at one of these times:"), style = Type.body.copy(color = white))
+            Sleep.bedtimes(wakeH * 60 + wakeM)
+        }
+        val best = Sleep.best(options, goal)
+        Spacer(Modifier.height(8.dp))
+        options.forEach { o ->
+            val isBest = o == best
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp))
+                    .background(white.copy(alpha = if (isBest) 0.18f else 0.08f))
+                    .clickable {
+                        if (sleepNow) {
+                            wakeReminder?.let { onReminder(it.copy(hour = o.hour, minute = o.minute, enabled = true)) }
+                            done = t("Wake-up reminder set for {0} ✓", clockTime(o.hour, o.minute))
+                        } else {
+                            bedReminder?.let { onReminder(it.copy(hour = o.hour, minute = o.minute, enabled = true)) }
+                            wakeReminder?.let { onReminder(it.copy(hour = wakeH, minute = wakeM, enabled = true)) }
+                            done = t("Bedtime reminder set for {0} ✓", clockTime(o.hour, o.minute))
+                        }
+                    }
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(clockTime(o.hour, o.minute), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = white)
+                    Text(
+                        t("{0} sleep cycles · {1}", o.cycles, sleepDuration(o.sleepMinutes)),
+                        style = Type.small.copy(color = white.copy(alpha = 0.7f)),
+                    )
+                }
+                if (isBest) Badge(t("Best"), Palette.leaf)
+                Spacer(Modifier.width(8.dp))
+                Text("🔔", fontSize = 18.sp)
+            }
+        }
+        Text(
+            done ?: t("Tap a time to set your reminder."),
+            style = Type.small.copy(color = if (done != null) Palette.leaf else white.copy(alpha = 0.7f)),
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Text(
+            t("It takes about 15 minutes to fall asleep. Waking up at the end of a 90-minute sleep cycle helps you feel fresh, not groggy."),
+            style = Type.small.copy(color = white.copy(alpha = 0.7f)), modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+    if (picking) {
+        TimeDialog(wakeH, wakeM, onDismiss = { picking = false }) { h, m -> wakeH = h; wakeM = m; done = null; picking = false }
     }
 }
 
