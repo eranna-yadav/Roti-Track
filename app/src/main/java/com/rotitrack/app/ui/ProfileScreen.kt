@@ -44,7 +44,7 @@ const val SUPPORT_EMAIL = "rotitrack.app@gmail.com"
 /** Added to share messages so friends can install the app with one tap. */
 const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.rotitrack.app"
 
-enum class ProfilePage { PERSONAL, PREFERENCES, LANGUAGE, GOALS, FASTING, SLEEP, STEPS, MEASUREMENTS, RECIPES, REMINDERS, WATER_REMINDERS, REFERRAL, REFERRAL_RULES, BADGES, REPORT, TERMS, PRIVACY, ARTICLES, ADMIN, PRO, GUIDE }
+enum class ProfilePage { PERSONAL, PREFERENCES, LANGUAGE, GOALS, FASTING, SLEEP, STEPS, MEASUREMENTS, CHALLENGE, RECIPES, REMINDERS, WATER_REMINDERS, REFERRAL, REFERRAL_RULES, BADGES, REPORT, TERMS, PRIVACY, ARTICLES, ADMIN, PRO, GUIDE }
 
 @Composable
 fun ProfileScreen(
@@ -122,6 +122,11 @@ fun ProfileScreen(
                 "⏳", t("Intermittent Fasting"),
                 value = if (store.state.fasting.activeStart != null) t("Fasting") else "${store.state.fasting.targetHours}:${24 - store.state.fasting.targetHours}",
                 onClick = { onOpen(ProfilePage.FASTING) },
+            )
+            SettingsRow(
+                "🔥", t("30-Day Challenge"),
+                value = if (store.state.challenge.startDay == null) t("Join") else t("{0} / 30", store.challengeDays().size),
+                onClick = { onOpen(ProfilePage.CHALLENGE) },
             )
             SettingsRow(
                 "📏", t("Body measurements"),

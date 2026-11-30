@@ -266,6 +266,10 @@ data class SleepLog(
     val entries: List<SleepEntry> = emptyList(),
 )
 
+/** The 30-day challenge. [startDay] is null when not taking part; [completed] counts finished rounds. */
+@Serializable
+data class Challenge(val startDay: String? = null, val completed: Int = 0)
+
 @Serializable
 data class AppState(
     val profile: Profile = Profile(),
@@ -274,6 +278,7 @@ data class AppState(
     val weights: List<WeightEntry> = emptyList(),
     /** Oldest first, one per day. */
     val measurements: List<Measurement> = emptyList(),
+    val challenge: Challenge = Challenge(),
     val fasting: Fasting = Fasting(),
     /** Badge id → when it was unlocked. */
     val badges: Map<String, Long> = emptyMap(),

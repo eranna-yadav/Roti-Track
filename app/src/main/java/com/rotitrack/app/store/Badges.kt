@@ -2,6 +2,7 @@ package com.rotitrack.app.store
 
 import com.rotitrack.app.data.AppState
 import com.rotitrack.app.i18n.t
+import com.rotitrack.app.domain.Challenge30
 import com.rotitrack.app.domain.Days
 
 data class Badge(val id: String, val emoji: String, private val titleEn: String, private val descriptionEn: String) {
@@ -23,6 +24,7 @@ object Badges {
         Badge("first_exercise", "🏃", "On the move", "Log your first exercise"),
         Badge("first_fast", "⏳", "First fast", "Complete an intermittent fast"),
         Badge("weight_logged", "⚖️", "Weigh-in", "Log your weight twice"),
+        Badge("challenge_30", "🏅", "30-day champion", "Complete the 30-day challenge"),
     )
 
     fun byId(id: String) = ALL.firstOrNull { it.id == id }
@@ -43,6 +45,9 @@ object Badges {
         if (s.exercises.isNotEmpty()) out += "first_exercise"
         if (s.fasting.history.any { it.end - it.start >= it.targetHours * 3_600_000L }) out += "first_fast"
         if (s.weights.size >= 2) out += "weight_logged"
+        if (s.challenge.completed > 0 || (s.challenge.startDay != null &&
+                Challenge30.doneDays(s.challenge.startDay, today) { Challenge30.tasksFor(s, it, waterTotal) }.size >= Challenge30.DAYS)
+        ) out += "challenge_30"
         return out
     }
 }

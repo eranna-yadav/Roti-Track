@@ -237,7 +237,7 @@ private fun SignedIn(services: Services, platform: Platform, nav: Navigator, acc
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             when (route) {
                 is Route.Tabs -> when (route.tab) {
-                    Tab.HOME -> DashboardScreen(store, account, isPro, plan, platform, onUpgrade = upgrade, onOpen = nav::tab, onSleep = { nav.push(Route.Page(ProfilePage.SLEEP)) }, onSteps = { nav.push(Route.Page(ProfilePage.STEPS)) })
+                    Tab.HOME -> DashboardScreen(store, account, isPro, plan, platform, onUpgrade = upgrade, onOpen = nav::tab, onSleep = { nav.push(Route.Page(ProfilePage.SLEEP)) }, onSteps = { nav.push(Route.Page(ProfilePage.STEPS)) }, onChallenge = { nav.push(Route.Page(ProfilePage.CHALLENGE)) })
                     Tab.WATER -> WaterScreen(store, platform, onReminders = { nav.push(Route.Page(ProfilePage.WATER_REMINDERS)) })
                     Tab.FOOD -> FoodScreen(
                         store, platform,
@@ -288,6 +288,7 @@ private fun SignedIn(services: Services, platform: Platform, nav: Navigator, acc
                     ProfilePage.SLEEP -> SleepScreen(store, platform, onBack = nav::pop)
                     ProfilePage.STEPS -> StepsScreen(store, platform, onBack = nav::pop)
                     ProfilePage.MEASUREMENTS -> MeasurementsScreen(store, onBack = nav::pop)
+                    ProfilePage.CHALLENGE -> ChallengeScreen(store, onBack = nav::pop)
                     ProfilePage.REMINDERS -> TrackingRemindersScreen(store, platform, onWaterReminders = { nav.push(Route.Page(ProfilePage.WATER_REMINDERS)) }, onBack = nav::pop)
                     ProfilePage.WATER_REMINDERS -> WaterRemindersScreen(store, platform, onBack = nav::pop)
                     ProfilePage.REFERRAL -> ReferralScreen(store, account, summary, platform, onRules = { nav.push(Route.Page(ProfilePage.REFERRAL_RULES)) }, onBack = nav::pop)

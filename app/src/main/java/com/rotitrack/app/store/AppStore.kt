@@ -12,6 +12,8 @@ import com.rotitrack.app.data.FastRecord
 import com.rotitrack.app.data.Prefs
 import com.rotitrack.app.data.WeightEntry
 import com.rotitrack.app.data.Measurement
+import com.rotitrack.app.data.Challenge
+import com.rotitrack.app.domain.Challenge30
 import com.rotitrack.app.domain.Body
 import com.rotitrack.app.data.SleepEntry
 import com.rotitrack.app.data.SleepLog
@@ -305,6 +307,23 @@ class AppStore(private val storage: Storage) {
     fun logMeasurement(m: Measurement) = update { it.copy(measurements = Body.merge(it.measurements, m)) }
 
     fun removeMeasurement(day: String) = update { s -> s.copy(measurements = s.measurements.filterNot { it.day == day }) }
+
+    // -------------------------------------------------------------- challenge
+
+    fun startChallenge(day: String = Days.today()) = update { it.copy(challenge = it.challenge.copy(startDay = day)) }
+
+    /** Leaves the challenge; a finished round is counted. */
+    fun endChallenge(day: String = Days.today()) = update {
+        val finished = challengeDays(day).size >= Challenge30.DAYS
+        it.copy(challenge = Challenge(startDay = null, completed = it.challenge.completed + if (finished) 1 else 0))
+    }
+
+    /** Today's three tasks, with live steps. */
+    fun challengeTasks(day: String = Days.today()): Challenge30.Tasks =
+        Challenge30.tasksFor(state, day, ::waterTotal, steps = stepsFor(day))
+
+    fun challengeDays(day: String = Days.today()): List<String> =
+        Challenge30.doneDays(state.challenge.startDay, day) { d -> if (d == day) challengeTasks(d) else Challenge30.tasksFor(state, d, ::waterTotal) }
 
     // ---------------------------------------------------------------- fasting
 

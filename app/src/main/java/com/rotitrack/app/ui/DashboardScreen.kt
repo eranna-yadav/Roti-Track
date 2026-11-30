@@ -57,6 +57,7 @@ fun DashboardScreen(
     onOpen: (Tab) -> Unit,
     onSleep: () -> Unit = {},
     onSteps: () -> Unit = {},
+    onChallenge: () -> Unit = {},
 ) {
     val p = store.profile
     val day = today
@@ -126,6 +127,7 @@ fun DashboardScreen(
             Spacer(Modifier.height(12.dp))
         }
 
+        item { ChallengeCard(store, onChallenge) }
         item { StepsCard(store, isPro, platform, onUpgrade, onSteps) }
         item { SleepCard(store, onSleep) }
 
