@@ -1320,4 +1320,5 @@ internal val KN: Map<String, String> = mapOf(
     "Best" to "ಅತ್ಯುತ್ತಮ",
     "Tap a time to set your reminder." to "ರಿಮೈಂಡರ್ ಹೊಂದಿಸಲು ಸಮಯದ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
     "It takes about 15 minutes to fall asleep. Waking up at the end of a 90-minute sleep cycle helps you feel fresh, not groggy." to "ನಿದ್ರೆ ಬರಲು ಸುಮಾರು 15 ನಿಮಿಷ ಬೇಕು. 90 ನಿಮಿಷದ ನಿದ್ರೆ ಚಕ್ರದ ಕೊನೆಯಲ್ಲಿ ಎದ್ದರೆ ಆಲಸ್ಯವಿಲ್ಲದೆ ತಾಜಾ ಅನಿಸುತ್ತದೆ.",
+    "Tap a number to type it, or use − and +." to "ಸಂಖ್ಯೆಯನ್ನು ಟೈಪ್ ಮಾಡಲು ಅದರ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ, ಅಥವಾ − ಮತ್ತು + ಬಳಸಿ.",
 )

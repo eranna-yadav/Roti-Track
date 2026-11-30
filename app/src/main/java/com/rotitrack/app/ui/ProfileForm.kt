@@ -15,7 +15,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,26 +76,15 @@ fun ProfileForm(p: Profile, onChange: (Profile) -> Unit, showWeight: Boolean = t
     AppCard {
         if (showWeight) {
             Text(t("Weight"), style = Type.small)
-            Stepper(
-                t("{0} kg", fmt(p.weightKg)),
-                onMinus = { onChange(p.copy(weightKg = ((p.weightKg - 0.5).coerceAtLeast(25.0) * 2).roundToInt() / 2.0)) },
-                onPlus = { onChange(p.copy(weightKg = ((p.weightKg + 0.5).coerceAtMost(250.0) * 2).roundToInt() / 2.0)) },
-            )
+            EditableStepper(p.weightKg, t("{0} kg", "").trim(), 25.0, 250.0, 0.5, decimals = true) { onChange(p.copy(weightKg = it)) }
             Spacer(Modifier.height(10.dp))
         }
         Text(t("Height"), style = Type.small)
-        Stepper(
-            t("{0} cm", p.heightCm),
-            onMinus = { onChange(p.copy(heightCm = (p.heightCm - 1).coerceAtLeast(120))) },
-            onPlus = { onChange(p.copy(heightCm = (p.heightCm + 1).coerceAtMost(220))) },
-        )
+        EditableStepper(p.heightCm.toDouble(), t("{0} cm", "").trim(), 120.0, 220.0, 1.0) { onChange(p.copy(heightCm = it.roundToInt())) }
         Spacer(Modifier.height(10.dp))
         Text(t("Age"), style = Type.small)
-        Stepper(
-            t("{0} years", p.age),
-            onMinus = { onChange(p.copy(age = (p.age - 1).coerceAtLeast(12))) },
-            onPlus = { onChange(p.copy(age = (p.age + 1).coerceAtMost(100))) },
-        )
+        EditableStepper(p.age.toDouble(), t("{0} years", "").trim(), 12.0, 100.0, 1.0) { onChange(p.copy(age = it.roundToInt())) }
+        Text(t("Tap a number to type it, or use − and +."), style = Type.small, modifier = Modifier.padding(top = 10.dp))
     }
 
     FormLabel(t("Goal"))
@@ -123,5 +126,77 @@ fun Radio(selected: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         if (selected) Box(Modifier.size(12.dp).clip(CircleShape).background(Palette.brand))
+    }
+}
+
+/**
+ * − and + buttons around a number you can also tap and type. Typed values inside [min]..[max]
+ * apply as you type; when you leave the field, anything else is brought into range.
+ */
+@Composable
+fun EditableStepper(
+    value: Double,
+    unit: String,
+    min: Double,
+    max: Double,
+    step: Double,
+    decimals: Boolean = false,
+    onChange: (Double) -> Unit,
+) {
+    fun show(v: Double) = if (decimals) fmt(v) else v.roundToInt().toString()
+    fun snap(v: Double) = ((v.coerceIn(min, max) / step).roundToInt() * step).coerceIn(min, max)
+    var text by remember { mutableStateOf(show(value)) }
+    var focused by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    LaunchedEffect(value) { if (!focused) text = show(value) }
+
+    fun commit() {
+        val v = text.replace(',', '.').toDoubleOrNull()?.let(::snap) ?: value
+        text = show(v)
+        if (v != value) onChange(v)
+    }
+
+    fun bump(by: Double) {
+        val v = snap(value + by)
+        text = show(v)
+        onChange(v)
+    }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        RoundButton({ bump(-step) }, size = 38.dp, color = Palette.chip) { Text("−", style = Type.h2.copy(color = Palette.brand)) }
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            BasicTextField(
+                text,
+                { s ->
+                    var dot = false
+                    text = s.filter { c ->
+                        when {
+                            c.isDigit() -> true
+                            decimals && (c == '.' || c == ',') && !dot -> { dot = true; true }
+                            else -> false
+                        }
+                    }.take(if (decimals) 5 else 3)
+                    text.replace(',', '.').toDoubleOrNull()?.takeIf { it in min..max }?.let { if (it != value) onChange(it) }
+                },
+                singleLine = true,
+                textStyle = Type.title.copy(textAlign = TextAlign.Center, fontSize = 20.sp),
+                cursorBrush = SolidColor(Palette.brand),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = if (decimals) KeyboardType.Decimal else KeyboardType.Number,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+                modifier = Modifier.width(84.dp).clip(RoundedCornerShape(12.dp)).background(Palette.chip)
+                    .border(1.5.dp, if (focused) Palette.brand else Color.Transparent, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .onFocusChanged { f ->
+                        if (focused && !f.isFocused) commit()
+                        focused = f.isFocused
+                    },
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(unit, style = Type.title)
+        }
+        RoundButton({ bump(step) }, size = 38.dp, color = Palette.chip) { Text("+", style = Type.h2.copy(color = Palette.brand)) }
     }
 }

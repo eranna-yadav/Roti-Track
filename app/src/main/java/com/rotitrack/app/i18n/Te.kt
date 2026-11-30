@@ -1320,4 +1320,5 @@ internal val TE: Map<String, String> = mapOf(
     "Best" to "ఉత్తమం",
     "Tap a time to set your reminder." to "రిమైండర్ సెట్ చేయడానికి సమయంపై నొక్కండి.",
     "It takes about 15 minutes to fall asleep. Waking up at the end of a 90-minute sleep cycle helps you feel fresh, not groggy." to "నిద్ర పట్టడానికి సుమారు 15 నిమిషాలు పడుతుంది. 90 నిమిషాల నిద్ర చక్రం చివర లేస్తే మత్తుగా కాకుండా తాజాగా అనిపిస్తుంది.",
+    "Tap a number to type it, or use − and +." to "సంఖ్యను టైప్ చేయడానికి దానిపై నొక్కండి, లేదా − మరియు + ఉపయోగించండి.",
 )

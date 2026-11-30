@@ -1320,4 +1320,5 @@ internal val GU: Map<String, String> = mapOf(
     "Best" to "શ્રેષ્ઠ",
     "Tap a time to set your reminder." to "રિમાઇન્ડર સેટ કરવા સમય પર ટૅપ કરો.",
     "It takes about 15 minutes to fall asleep. Waking up at the end of a 90-minute sleep cycle helps you feel fresh, not groggy." to "ઊંઘ આવતાં લગભગ 15 મિનિટ લાગે છે. 90 મિનિટના ઊંઘ ચક્રના અંતે ઊઠવાથી તમે તાજગી અનુભવો છો, સુસ્તી નહીં.",
+    "Tap a number to type it, or use − and +." to "સંખ્યા લખવા માટે તેના પર ટૅપ કરો, અથવા − અને + વાપરો.",
 )

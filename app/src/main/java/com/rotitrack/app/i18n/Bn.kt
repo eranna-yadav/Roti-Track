@@ -1320,4 +1320,5 @@ internal val BN: Map<String, String> = mapOf(
     "Best" to "সেরা",
     "Tap a time to set your reminder." to "রিমাইন্ডার সেট করতে সময়ে ট্যাপ করুন।",
     "It takes about 15 minutes to fall asleep. Waking up at the end of a 90-minute sleep cycle helps you feel fresh, not groggy." to "ঘুম আসতে প্রায় 15 মিনিট লাগে। 90 মিনিটের ঘুমচক্রের শেষে উঠলে আপনি সতেজ বোধ করবেন, ক্লান্ত নয়।",
+    "Tap a number to type it, or use − and +." to "সংখ্যা টাইপ করতে তাতে ট্যাপ করুন, অথবা − আর + ব্যবহার করুন।",
 )

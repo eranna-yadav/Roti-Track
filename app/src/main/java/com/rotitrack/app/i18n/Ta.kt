@@ -1320,4 +1320,5 @@ internal val TA: Map<String, String> = mapOf(
     "Best" to "சிறந்தது",
     "Tap a time to set your reminder." to "நினைவூட்டலை அமைக்க நேரத்தைத் தட்டவும்.",
     "It takes about 15 minutes to fall asleep. Waking up at the end of a 90-minute sleep cycle helps you feel fresh, not groggy." to "தூக்கம் வர சுமார் 15 நிமிடம் ஆகும். 90 நிமிட தூக்கச் சுழற்சியின் முடிவில் எழுந்தால் சோர்வின்றி புத்துணர்ச்சியாக உணர்வீர்கள்.",
+    "Tap a number to type it, or use − and +." to "எண்ணைத் தட்டச்சு செய்ய அதைத் தட்டவும், அல்லது − மற்றும் + பயன்படுத்தவும்.",
 )

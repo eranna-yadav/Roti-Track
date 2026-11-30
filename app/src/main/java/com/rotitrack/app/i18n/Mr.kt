@@ -1320,4 +1320,5 @@ internal val MR: Map<String, String> = mapOf(
     "Best" to "सर्वोत्तम",
     "Tap a time to set your reminder." to "रिमाइंडर सेट करण्यासाठी वेळेवर टॅप करा.",
     "It takes about 15 minutes to fall asleep. Waking up at the end of a 90-minute sleep cycle helps you feel fresh, not groggy." to "झोप लागायला सुमारे 15 मिनिटे लागतात. 90 मिनिटांच्या झोप चक्राच्या शेवटी उठल्याने तुम्ही ताजेतवाने वाटता, सुस्त नाही.",
+    "Tap a number to type it, or use − and +." to "संख्या टाइप करण्यासाठी तिच्यावर टॅप करा, किंवा − आणि + वापरा.",
 )
