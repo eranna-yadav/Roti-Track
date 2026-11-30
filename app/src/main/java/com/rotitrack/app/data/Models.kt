@@ -232,6 +232,18 @@ data class ExerciseEntry(
 @Serializable
 data class WeightEntry(val day: String, val kg: Double)
 
+/** Body measurements in cm on one day. A part that wasn't measured is null. */
+@Serializable
+data class Measurement(
+    val day: String,
+    val waist: Double? = null,
+    val hip: Double? = null,
+    val chest: Double? = null,
+    val arm: Double? = null,
+    val thigh: Double? = null,
+    val neck: Double? = null,
+)
+
 @Serializable
 data class FastRecord(val start: Long, val end: Long, val targetHours: Int)
 
@@ -260,6 +272,8 @@ data class AppState(
     val prefs: Prefs = Prefs(),
     val exercises: List<ExerciseEntry> = emptyList(),
     val weights: List<WeightEntry> = emptyList(),
+    /** Oldest first, one per day. */
+    val measurements: List<Measurement> = emptyList(),
     val fasting: Fasting = Fasting(),
     /** Badge id → when it was unlocked. */
     val badges: Map<String, Long> = emptyMap(),

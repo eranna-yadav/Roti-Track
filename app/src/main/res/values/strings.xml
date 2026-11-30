@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Roti Track</string>
+    <string name="widget_name">Roti Track · Today</string>
+    <string name="widget_description">Today\'s water, calories and steps, with a one-tap glass of water.</string>
 </resources>

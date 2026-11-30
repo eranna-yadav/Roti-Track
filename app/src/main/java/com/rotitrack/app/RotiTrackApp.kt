@@ -27,6 +27,7 @@ import com.rotitrack.app.reminders.Reminders
 import com.rotitrack.app.reminders.SleepReminders
 import com.rotitrack.app.store.AndroidStorage
 import com.rotitrack.app.store.AppStore
+import com.rotitrack.app.widget.TodayWidget
 
 /**
  * Builds the services once per process. With app/google-services.json present
@@ -99,12 +100,17 @@ class RotiTrackApp : Application() {
         }
     }
 
-    fun storeFor(uid: String): AppStore = stores.getOrPut(uid) { AppStore(AndroidStorage(this, "state-$uid.json")) }
+    fun storeFor(uid: String): AppStore = stores.getOrPut(uid) {
+        AppStore(AndroidStorage(this, "state-$uid.json")).also { it.onChange = { TodayWidget.refresh(this) } }
+    }
 
     /** Remembered so the reminder worker knows whose log to read after a restart. */
     var activeUid: String?
         get() = prefs.getString("uid", null)
-        set(value) = prefs.edit().putString("uid", value).apply()
+        set(value) {
+            prefs.edit().putString("uid", value).apply()
+            TodayWidget.refresh(this)
+        }
 
     val activeStore: AppStore? get() = activeUid?.let(::storeFor)
 }

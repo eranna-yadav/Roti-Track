@@ -11,6 +11,8 @@ import com.rotitrack.app.data.ExerciseEntry
 import com.rotitrack.app.data.FastRecord
 import com.rotitrack.app.data.Prefs
 import com.rotitrack.app.data.WeightEntry
+import com.rotitrack.app.data.Measurement
+import com.rotitrack.app.domain.Body
 import com.rotitrack.app.data.SleepEntry
 import com.rotitrack.app.data.SleepLog
 import com.rotitrack.app.data.burnedKcal
@@ -54,6 +56,9 @@ class AppStore(private val storage: Storage) {
         private set
 
     val profile: Profile get() = state.profile
+
+    /** Called after every save, e.g. to refresh the home screen widget. */
+    var onChange: (() -> Unit)? = null
     val prefs: Prefs get() = state.prefs
 
     /** Badges unlocked since the UI last showed a celebration. */
@@ -75,6 +80,7 @@ class AppStore(private val storage: Storage) {
             if (state.prefs.badgeCelebrations) celebrations += fresh.mapNotNull { Badges.byId(it) }
         }
         storage.save(json.encodeToString(AppState.serializer(), state))
+        onChange?.invoke()
     }
 
     fun updatePrefs(transform: (Prefs) -> Prefs) = update { it.copy(prefs = transform(it.prefs)) }
@@ -86,6 +92,7 @@ class AppStore(private val storage: Storage) {
     fun resetAll() {
         storage.clear()
         state = withDerivedGoals(AppState())
+        onChange?.invoke()
     }
 
     // ------------------------------------------------------------------ water
@@ -291,6 +298,13 @@ class AppStore(private val storage: Storage) {
             weights = (s.weights.filterNot { it.day == today } + WeightEntry(today, kg)).sortedBy { it.day },
         )
     }
+
+    // ----------------------------------------------------------- measurements
+
+    /** Saves the parts filled in [m]; the same day's other parts stay. */
+    fun logMeasurement(m: Measurement) = update { it.copy(measurements = Body.merge(it.measurements, m)) }
+
+    fun removeMeasurement(day: String) = update { s -> s.copy(measurements = s.measurements.filterNot { it.day == day }) }
 
     // ---------------------------------------------------------------- fasting
 
