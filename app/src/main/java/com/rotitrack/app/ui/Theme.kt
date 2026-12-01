@@ -21,20 +21,20 @@ object Palette {
 
     /** Always-dark surface (Pro screen, dark buttons), the same in both themes. */
     val night = Color(0xFF0B1220)
-    val brand = Color(0xFF1B4FF0)
-    val brandDeep = Color(0xFF123BC6)
+    val brand = Color(0xFF17694A)
+    val brandDeep = Color(0xFF0F4F37)
     val aqua = Color(0xFF3FC1FF)
     val waterTop = Color(0xFF7FE3FF)
     val waterDeep = Color(0xFF1E7BEA)
 
-    val background get() = if (dark) Color(0xFF0D121C) else Color(0xFFF1F4FB)
+    val background get() = if (dark) Color(0xFF0D121C) else Color(0xFFF3F6F1)
     val card get() = if (dark) Color(0xFF182030) else Color.White
     val ink get() = if (dark) Color(0xFFE9EDF5) else Color(0xFF0B1220)
     val inkSoft get() = if (dark) Color(0xFFB8C2D6) else Color(0xFF3A4762)
     val muted get() = if (dark) Color(0xFF8391AA) else Color(0xFF8494AE)
-    val divider get() = if (dark) Color(0xFF263045) else Color(0xFFEDF1F8)
-    val track get() = if (dark) Color(0xFF2A3448) else Color(0xFFE4EAF6)
-    val chip get() = if (dark) Color(0xFF232C3E) else Color(0xFFEEF2FA)
+    val divider get() = if (dark) Color(0xFF263045) else Color(0xFFEBF0EA)
+    val track get() = if (dark) Color(0xFF2A3448) else Color(0xFFE1E9E0)
+    val chip get() = if (dark) Color(0xFF232C3E) else Color(0xFFEAF1E9)
     val glassBg get() = if (dark) Color(0xFF1C2A44) else Color(0xFFE9F0FF)
 
     val leaf = Color(0xFF1F9D55)

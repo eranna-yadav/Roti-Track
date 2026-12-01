@@ -54,7 +54,7 @@ class FirebaseRazorpay(private val activity: () -> Activity?) : RazorpayGateway 
                 else t("Pro · {0} ({1}/{2})", plan.label, plan.fallbackPrice, plan.period),
             )
             .put("subscription_id", subscriptionId)
-            .put("theme", JSONObject().put("color", "#1B4FF0"))
+            .put("theme", JSONObject().put("color", "#17694A"))
             .put("prefill", JSONObject().put("email", account.email).put("name", account.name))
             .put("notes", JSONObject().put("uid", account.uid))
         Checkout().apply { setKeyID(created["keyId"] as String) }.open(act, options)
